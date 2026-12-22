@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Scree voxel engine</title>
+<meta name="claude:search" content="Showcase site for Scree, a fictional 3D voxel game engine toolkit, built as a playable tech demo. A ray-traced voxel island runs live behind the page: scroll to fly through a day, blast the giant letters, topple an aqueduct, drag the sun, regenerate the terrain, pour sand, water and lava, compare render passes, then fly freely with the tools. Bright autumn landscape, chalk and deep green panels, red buttons. Similar to Teardown, Minecraft or MagicaVoxel demos.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anybody:wdth,wght@75..150,400..900&family=Geologica:wght@300..700&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="view" aria-label="Live ray-traced voxel island. The word Scree stands in the bay in stone letters."></canvas>
+
+<header>
+  <a class="mark" href="#top"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1 22 6.5 12 12 2 6.5Z" fill="var(--maple)"/><path d="M2 6.5 12 12v11L2 17.5Z" fill="currentColor"/><path d="M22 6.5 12 12v11l10-5.500Z" fill="currentColor" opacity=".55"/></svg>Scree</a>
+  <nav aria-label="Demos"><a href="#break">Break</a><a href="#inspect">Inspect</a><a href="#generate">Generate</a><a href="#pour">Pour</a><a href="#light">Light</a><a href="#toolkit">Toolkit</a></nav>
+  <button class="key small" id="fly-top">Fly</button>
+</header>
+
+<main id="stage">
+  <section class="ch" id="top" data-side="base">
+    <div class="panel">
+      <h1>Scree is a voxel engine toolkit. You’re looking at it running.</h1>
+      <p>There’s no video here and no mesh in the landscape. Every pixel is a ray walking through a grid of blocks, so when you knock a hole in the sign, the light gets in.</p>
+      <div class="row"><button class="key" id="fly-hero">Fly the island</button><button class="plain" id="hit-sign">Hit the sign</button><span class="hint">or click any letter</span></div>
+    </div>
+  </section>
+
+  <section class="ch" id="break" data-side="left">
+    <div class="panel">
+      <h2>Take out the legs and the rest comes down</h2>
+      <p>Click anything to blast it. Each hole is followed by a search for whatever lost its footing. Loose pieces drop, crush what they land on, and slump into rubble that is part of the world again.</p>
+      <label for="radius">Blast radius <output id="radius-out">8 voxels</output></label>
+      <input type="range" id="radius" min="3" max="14" step="1" value="8">
+      <div class="row"><button class="key" id="drop-aqueduct">Drop the aqueduct</button><button class="plain" id="drop-tower">Fell the lighthouse</button></div>
+      <div class="row foot"><span><b id="gone">0</b> voxels cleared</span><button class="plain" id="mend">Rebuild it all</button></div>
+    </div>
+  </section>
+
+  <section class="ch" id="inspect" data-side="left">
+    <div class="panel">
+      <h2>See what each pass is doing</h2>
+      <p>Drag the divider across the frame. Left of it is the finished picture. Right of it is the raw pass you pick here.</p>
+      <fieldset class="pick" id="passes"><legend class="sr">Render pass</legend></fieldset>
+      <p class="hint" id="pass-note"></p>
+    </div>
+  </section>
+
+  <section class="ch" id="generate" data-side="left">
+    <div class="panel">
+      <h2>Regrow the island from one call</h2>
+      <p>Terrain, trees and light are rebuilt on another thread, then printed over the old world from the seabed up.</p>
+      <div class="two">
+        <div><label for="relief">Relief <output id="relief-out"></output></label><input type="range" id="relief" min="0.2" max="1.3" step="0.05" value="1"></div>
+        <div><label for="terraces">Terraces <output id="terraces-out"></output></label><input type="range" id="terraces" min="0" max="1" step="0.05" value="0.6"></div>
+        <div><label for="forest">Forest <output id="forest-out"></output></label><input type="range" id="forest" min="0" max="1.4" step="0.05" value="0.7"></div>
+        <div><label for="seed">Seed</label><input type="number" id="seed" value="1881" min="0" max="99999" inputmode="numeric"></div>
+      </div>
+      <fieldset class="pick swatch" id="biomes"><legend class="sr">Biome</legend></fieldset>
+      <pre><code id="gen-code"></code></pre>
+      <div class="row"><button class="key" id="reseed">Grow a new island</button><span class="hint" id="gen-time"></span></div>
+    </div>
+  </section>
+
+  <section class="ch" id="pour" data-side="right">
+    <div class="panel">
+      <h2>Fill the quarry</h2>
+      <p>Sand piles up, water levels out, lava creeps and lights the walls. Where lava meets water it turns to black glass. Click anywhere in the scene to pour there yourself.</p>
+      <fieldset class="pick" id="kinds"><legend class="sr">Material</legend></fieldset>
+      <div class="row"><button class="key" id="spout">Close the spout</button><button class="plain" id="empty">Empty the quarry</button></div>
+      <p class="hint"><b id="grains">0</b> loose voxels, <b id="moving">0</b> of them moving</p>
+    </div>
+  </section>
+
+  <section class="ch" id="light" data-side="left">
+    <div class="panel">
+      <h2>Drag the sun</h2>
+      <p>You’ve scrolled through most of a day to get here. Shadows are traced, bounce light is gathered in a grid that never stops updating, and the lanterns come on by themselves at dusk.</p>
+      <label for="hour">Time of day <output id="hour-out"></output></label>
+      <input type="range" id="hour" min="0" max="24" step="0.05" value="19.1">
+      <fieldset class="pick multi" id="lights"><legend class="sr">Light sources</legend></fieldset>
+      <p class="hint">Switch one off to see how much work it was doing.</p>
+    </div>
+  </section>
+
+  <section class="ch" id="fly" data-side="base">
+    <div class="panel">
+      <h2>The rest of the island is yours</h2>
+      <p>Take the camera and every tool with you: blast, build, pour, and hang lanterns wherever it’s dark.</p>
+      <div class="row"><button class="key" id="fly-end">Start flying</button></div>
+      <p class="hint" id="fly-how">W A S D to move, drag to look, click to use a tool.</p>
+    </div>
+  </section>
+</main>
+
+<div id="solid">
+  <section class="kit" id="toolkit">
+    <h2>Five tools in the box</h2>
+    <div class="tools" id="tools"></div>
+  </section>
+
+  <section class="frame" id="frame">
+    <div>
+      <h2>Where this page’s frame went</h2>
+      <p>Measured on your machine while you scrolled. When frames run long the renderer gives up resolution, focus blur and reflections a step at a time, and takes them back when there’s room.</p>
+      <dl><div><dt>Voxel grid</dt><dd>320<i>×</i>112<i>×</i>320</dd></div><div><dt>Light grid cells</dt><dd>1,433,600</dd></div><div><dt>Landscape triangles</dt><dd>0</dd></div></dl>
+    </div>
+    <div id="bars" role="img" aria-label="Milliseconds spent in each render pass"></div>
+  </section>
+
+  <section class="start" id="start">
+    <div><h2>A world in five lines</h2><p>Generate, light, look, break. The defaults give you the island on this page.</p><button class="key" id="copy">Copy the code</button></div>
+    <pre><code id="start-code">import { World, Sun, blast } from "scree";
+
+const world = await World.generate({ seed: 1881, biome: "maple" });
+const view = world.view(document.querySelector("canvas"));
+
+view.sun = Sun.at("07:40");
+view.on("click", (hit) =&gt; blast(world, hit.point, { radius: 8 }));</code></pre>
+  </section>
+
+  <footer>
+    <p class="big">Scree</p>
+    <nav aria-label="Footer"><a href="#top">Back to the sign</a><a href="#break">Break</a><a href="#generate">Generate</a><a href="#pour">Pour</a><a href="#light">Light</a><a href="#start">Quick start</a></nav>
+    <p>Scree is a made-up product, so there’s nothing to download. The renderer, the simulation and every number in the status bar are real and running in your browser.</p>
+  </footer>
+</div>
+
+<div id="wipe" role="slider" tabindex="0" aria-label="Divider between the finished frame and the raw pass" aria-valuemin="0" aria-valuemax="100" aria-valuenow="60" hidden><span></span></div>
+
+<div id="hud" aria-label="Renderer status">
+  <canvas id="graph" width="120" height="24" aria-hidden="true"></canvas>
+  <span class="s"><b id="h-ms">–</b> frame</span><span class="s x"><b id="h-gpu">–</b> on the GPU</span><span class="s x"><b id="h-res">–</b> rendered</span><span class="s"><b id="h-vox">0</b> voxels</span><span class="s x"><b id="h-up">0 KB</b> sent per frame</span><span class="s say" id="h-say">Starting</span>
+</div>
+
+<div id="deck" hidden>
+  <fieldset class="pick" id="belt"><legend class="sr">Tool</legend></fieldset>
+  <button class="key small" id="land">Stop flying</button>
+  <p class="hint" id="deck-how">W A S D to move, Q and E for down and up, Shift to go faster. Drag to look, click to use the tool.</p>
+</div>
+<div id="pad" hidden><button id="go" aria-label="Fly forward">Forward</button><button id="back" aria-label="Fly backward">Back</button></div>
+
+<script src="world.js"></script><script src="shaders.js"></script><script src="engine.js"></script><script src="sim.js"></script><script src="page.js"></script>
+</body>
+</html>
