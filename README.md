@@ -1,10 +1,12 @@
 # Scree
 
+**[See it live](https://goransalzmann.github.io/scree/)**
+
 A showcase page for a fictional 3D voxel engine toolkit. The product is made up, but the demo isn't: the page is a real voxel renderer and simulation running live behind the text.
 
 There are no libraries, no build step and no video. The landscape has no triangles either. Every pixel is a ray walking through a 320 × 112 × 320 grid of blocks.
 
-## Run it
+## Run it locally
 
 Serve the folder with any static file server, for example:
 
@@ -62,3 +64,7 @@ If frames run long, the renderer steps down resolution, focus blur and reflectio
 | `engine.js` | The WebGL2 renderer and the editable world |
 | `shaders.js` | The shader code |
 | `sim.js` | Blasts, falling pieces, debris, sand, water and lava |
+
+## License
+
+[MIT](LICENSE)
